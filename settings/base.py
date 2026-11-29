@@ -4,11 +4,19 @@ from settings.conf import *
 from django.urls import reverse_lazy
 from django.utils.translation import gettext_lazy as _
 
+from datetime import timedelta
+
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT_URLCONF = 'settings.urls'
 WSGI_APPLICATION = 'settings.wsgi.application'
 ASGI_APPLICATION = 'settings.asgi.application'
+
+ACCESS_TOKEN_LIFETIME = timedelta(minutes=15)
+REFRESH_TOKEN_LIFETIME = timedelta(days=1)
+
+ACCESS_TOKEN_HEADER = "X-Access-Token"
+REFRESH_TOKEN_HEADER = "X-Refresh-Token"
 
 
 DJANGO_AND_FRIENDS = [
@@ -29,6 +37,29 @@ PROJECT_APPS =[
     "apps.blog",
 ]
 INSTALLED_APPS = DJANGO_AND_FRIENDS + PROJECT_APPS
+
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework_simplejwt.authentication.JWTAuthentication"
+    ],
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated"
+    ]
+}
+
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": ACCESS_TOKEN_LIFETIME,
+    "REFRESH_TOKEN_LIFETIME": REFRESH_TOKEN_LIFETIME,
+    "AUTH_HEADER_TYPES": ("Bearer",)
+}
+
+CACHES = {
+    "default": {
+        "BACKEND":"django.core.cache.backends.redis.RedisCache",
+        "LOCATION": BLOG_REDIS_URL,
+        "TIMEOUT": 600
+    }
+}
 
 UNFOLD = {
     "SITE_TITLE": "Blog admin",
@@ -192,3 +223,5 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+CELERY_BROKER_URL = BLOG_REDIS_URL
+CELERY_RESULT_BACKEND = BLOG_REDIS_URL
