@@ -174,7 +174,7 @@ class PostViewSet(ViewSet):
         serializer.is_valid(raise_exception=True)
         serializer.save()
 
-        post = self.get_post_witj_details(post.pk)
+        post = self.get_post_with_details(post.pk)
 
         return Response( PostSerializer(post).data)
 
