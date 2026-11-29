@@ -10,6 +10,7 @@ from django.db.models import Count, Q
 from django.utils.text import slugify
 from django.core.cache import cache
 
+from apps.blog.tasks import send_new_comment_email
 from apps.blog.models import Category, Tag, Post, Comment
 from apps.blog.serializers import (
     CategorySerializer,
@@ -226,6 +227,8 @@ class PostViewSet(ViewSet):
             post=post,
             author=request.user
         )
+
+        send_new_comment_email.delay(comment.id)
 
         return Response(
             CommentCreateSerializer(comment).data,
