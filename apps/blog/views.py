@@ -8,6 +8,7 @@ from rest_framework.viewsets import ViewSet
 from django.shortcuts import render, get_object_or_404
 from django.db.models import Count, Q
 from django.utils.text import slugify
+from django.core.cache import cache
 
 from apps.blog.models import Category, Tag, Post, Comment
 from apps.blog.serializers import (
@@ -19,14 +20,30 @@ from apps.blog.serializers import (
     CommentSerializer
 )
 
+CACHE_TIMEOUT = 600
+
+CATEGORY_CACHE_KEY = "categories"
+TAG_CACHE_KEY = "tags"
+
 # Create your views here.
 
 class CategoryViewSet(ViewSet):
     permission_classes = [AllowAny]
 
     def list(self, request):
-        categories = Category.objects.all().order_by("name")
-        serializer = CategorySerializer(categories, many = True)
+        cached_data = cache.get(CATEGORY_CACHE_KEY)
+
+        if cached_data is not None:
+            return Response(cached_data)
+
+        queryset = Category.objects.all().order_by("name")
+        serializer = CategorySerializer(queryset, many = True)
+
+        cache.set(
+            CATEGORY_CACHE_KEY,
+            serializer.data,
+            CACHE_TIMEOUT
+        )
 
         return Response(serializer.data)
 
@@ -35,10 +52,21 @@ class TagViewSet(ViewSet):
     permission_classes = [AllowAny]
 
     def list(self, request):
-        tags = Tag.objects.all().order_by("name")
-        serializer = TagSerializer(tags, many = True)
+        cached_data = cache.get(TAG_CACHE_KEY)
 
-        return Response(serializer.data )
+        if cached_data is not None:
+            return Response(cached_data)
+
+        queryset = Tag.objects.all().order_by("name")
+        serializer = TagSerializer(queryset, many = True)
+
+        cache.set(
+            TAG_CACHE_KEY,
+            serializer.data,
+            CACHE_TIMEOUT
+        )
+
+        return Response(serializer.data)
 
 
 class PostPagination(PageNumberPagination):
@@ -77,7 +105,7 @@ class PostViewSet(ViewSet):
 
             return queryset.filter(status = Post.Status.PUBLISHED)
 
-        return queryset.filter(Post.Status.PUBLISHED)
+        return queryset.filter(status=Post.Status.PUBLISHED)
 
     def list(self, request):
         posts = self.get_queryset().order_by("-created_at")

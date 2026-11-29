@@ -7,7 +7,7 @@ from apps.auths.models import User
 class CategorySerializer(serializers.ModelSerializer):
     class Meta:
         model = Category
-        field = ("id", "name", "slug")
+        fields = ("id", "name", "slug")
 
 
 class TagSerializer(serializers.ModelSerializer):
@@ -18,19 +18,7 @@ class TagSerializer(serializers.ModelSerializer):
 class AuthorSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        field = ("id", "email", "first_name", "last_name")
-
-
-class CategorySerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Category
-        fields = ("id", "name", "slug")
-
-
-class TagSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Tag
-        fields = ("id", "name", "slug")
+        fields = ("id", "email", "first_name", "last_name")
 
 
 class CommentSerializer(serializers.ModelSerializer):
@@ -50,7 +38,7 @@ class CommentSerializer(serializers.ModelSerializer):
 class PostSerializer(serializers.ModelSerializer):
     author = AuthorSerializer(read_only = True)
     category = CategorySerializer(read_only = True)
-    tags = TagSerializer(read_only = True)
+    tags = TagSerializer(many = True, read_only = True)
     comments_count = serializers.IntegerField(read_only = True)
 
     class Meta:
@@ -64,6 +52,7 @@ class PostSerializer(serializers.ModelSerializer):
             "category",
             "tags",
             "status",
+            "comments_count",
             "created_at",
             "updated_at"
         )
@@ -95,4 +84,4 @@ class PostWriteSerializer(serializers.ModelSerializer):
 class CommentCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Comment
-        fields = ("body")
+        fields = ("body",)

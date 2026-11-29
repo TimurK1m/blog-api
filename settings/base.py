@@ -50,7 +50,15 @@ REST_FRAMEWORK = {
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": ACCESS_TOKEN_LIFETIME,
     "REFRESH_TOKEN_LIFETIME": REFRESH_TOKEN_LIFETIME,
-    "AUTH_HEADER_TYPES": ("Bearer")
+    "AUTH_HEADER_TYPES": ("Bearer",)
+}
+
+CACHES = {
+    "default": {
+        "BACKEND":"django.core.cache.backends.redis.RedisCache",
+        "LOCATION": BLOG_REDIS_URL,
+        "TIMEOUT": 600
+    }
 }
 
 UNFOLD = {
